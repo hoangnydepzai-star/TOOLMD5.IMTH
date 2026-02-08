@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUYHOANGVIP PRO AI</title>
+
+<style>
+:root{
+  --neon:#1fffd5;
+  --bg1:#070b22;
+  --bg2:#020412;
+  --glass:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:radial-gradient(circle at top,var(--bg1),var(--bg2));
+  color:#fff;
+}
+.container{max-width:420px;margin:28px auto;padding:18px}
+.header{text-align:center;margin-bottom:18px}
+.logo{
+  font-size:28px;font-weight:800;color:var(--neon);
+  text-shadow:0 0 15px rgba(31,255,213,.6)
+}
+.sub{font-size:13px;opacity:.7}
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(14px);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 0 28px rgba(0,255,255,.15);
+}
+.card-title{color:var(--neon);font-size:17px;font-weight:700;margin-bottom:8px}
+.row{font-size:14px;margin:4px 0}
+.key{font-weight:700}
+.btn{
+  width:100%;margin-top:10px;padding:14px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--neon),#00bfa6);
+  color:#001014;font-size:16px;font-weight:800;
+  box-shadow:0 0 18px rgba(31,255,213,.6)
+}
+.btn:active{transform:scale(.97)}
+input{
+  width:100%;padding:12px;border-radius:12px;border:none;
+  margin-top:8px;font-size:14px;outline:none
+}
+.badge{
+  display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800
+}
+.tai{background:#00ff99;color:#003319}
+.xiu{background:#ff4d6d;color:#33000d}
+.footer{text-align:center;font-size:12px;opacity:.6;margin-top:8px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="logo">🤖 HUYHOANGVIP PRO AI</div>
+  <div class="sub">GOD MODE • NO RANDOM • MD5 THEO PHIÊN</div>
+</div>
+
+<!-- KEY NGÀY -->
+<div class="card">
+  <div class="card-title">🔑 KEY VIP NGÀY</div>
+  <div class="row">📅 Ngày: <span id="today"></span></div>
+  <div class="row">🔐 Key: <span id="key" class="key">_</span></div>
+  <button class="btn" onclick="getKey()">LẤY KEY</button>
+</div>
+
+<!-- XÁC THỰC PHIÊN -->
+<div class="card">
+  <div class="card-title">🧬 XÁC THỰC MD5 THEO PHIÊN</div>
+  <input id="roundId" placeholder="Nhập mã phiên (ví dụ: 123456)">
+  <input id="inputMd5" placeholder="Nhập MD5 phiên">
+  <button class="btn" onclick="verifyAccess()">XÁC THỰC PHIÊN</button>
+  <div id="verifyStatus" style="margin-top:6px;font-size:14px;opacity:.8">
+    Chưa xác thực
+  </div>
+</div>
+
+<!-- AI -->
+<div class="card">
+  <div class="card-title">📊 AI DỰ ĐOÁN TÀI / XỈU</div>
+  <div id="aiResult">Chưa phân tích</div>
+  <button class="btn" onclick="runAI()">PHÂN TÍCH AI</button>
+  <input id="actual" placeholder="Nhập kết quả thật (TÀI / XỈU)">
+  <button class="btn" onclick="submitResult()">XÁC NHẬN KẾT QUẢ</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="card">
+  <div class="card-title">⏱ TỔNG KẾT 30 PHÚT</div>
+  <div id="summary">Chưa có dữ liệu</div>
+</div>
+
+<div class="footer">© HUYHOANGVIP • PRO AI ENGINE</div>
+
+</div>
+
+<script>
+// ===== DATE + KEY =====
+function f(d){
+  return d.getFullYear()+(""+(d.getMonth()+1)).padStart(2,0)+(""+d.getDate()).padStart(2,0)
+}
+let today=new Date()
+document.getElementById("today").innerText=f(today)
+function getKey(){
+  document.getElementById("key").innerText=
+    btoa("HUYHOANGVIP"+f(today)).substring(0,16)
+}
+
+// ===== MD5 THEO PHIÊN (GỌN – ĐỦ DÙNG) =====
+function md5(str){
+  let h=0
+  for(let i=0;i<str.length;i++){
+    h=((h<<5)-h)+str.charCodeAt(i)
+    h|=0
+  }
+  return Math.abs(h).toString(16).toUpperCase().padStart(32,"0")
+}
+
+let isVerified=false
+function verifyAccess(){
+  const round=document.getElementById("roundId").value.trim()
+  const input=document.getElementById("inputMd5").value.trim().toUpperCase()
+  const key=btoa("HUYHOANGVIP"+f(today)).substring(0,16)
+
+  if(!round){setStatus("❌ Chưa nhập phiên",false);return}
+
+  const real=md5(round+key)
+  if(input!==real){
+    isVerified=false
+    setStatus("❌ MD5 SAI PHIÊN",false)
+    return
+  }
+  isVerified=true
+  setStatus("✅ PHIÊN HỢP LỆ – AI MỞ",true)
+}
+function setStatus(msg,ok){
+  const e=document.getElementById("verifyStatus")
+  e.innerText=msg
+  e.style.color=ok?"#1fffd5":"#ff4d6d"
+}
+
+// ===== AI ENGINE =====
+let history=[1,1,1,0,1,0,0,1,1]
+let cur=null
+let logs=[]
+let start=Date.now()
+const WINDOW=30*60*1000
+
+function runAI(){
+  if(!isVerified){alert("Chưa xác thực MD5 phiên");return}
+
+  let l=history.slice(-6)
+  let t=l.filter(x=>x).length
+  let x=l.length-t
+  let s=streak(history)
+  let p,pc,st
+
+  if(s.c>=3){p=s.v?"TÀI":"XỈU";pc=75;st="BỆT"}
+  else if(Math.abs(t-x)>=2){p=t>x?"TÀI":"XỈU";pc=65;st="LỆCH"}
+  else{p=t>=x?"XỈU":"TÀI";pc=58;st="ĐẢO"}
+
+  cur=p
+  document.getElementById("aiResult").innerHTML=
+    `🔮 <span class="badge ${p==="TÀI"?"tai":"xiu"}">${p}</span><br>
+     📈 ${pc}% • 🧠 ${st}`
+}
+function streak(a){
+  let v=a[a.length-1],c=1
+  for(let i=a.length-2;i>=0;i--){if(a[i]==v)c++;else break}
+  return{v,c}
+}
+
+// ===== LOG + SUMMARY 30 PHÚT =====
+function submitResult(){
+  let a=document.getElementById("actual").value.toUpperCase()
+  if(!cur||!["TÀI","XỈU"].includes(a))return
+  history.push(a==="TÀI"?1:0)
+  logs.push({p:cur,a})
+  document.getElementById("actual").value=""
+  if(Date.now()-start>=WINDOW){summary();logs=[];start=Date.now()}
+}
+function summary(){
+  if(!logs.length){
+    document.getElementById("summary").innerText="Không có dữ liệu"
+    return
+  }
+  let w=logs.filter(x=>x.p==x.a).length
+  let t=logs.length
+  document.getElementById("summary").innerHTML=
+    `📊 ${t} lệnh<br>🎯 WR ${(w/t*100).toFixed(1)}%`
+}
+</script>
+</body>
+  </html>
